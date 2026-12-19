@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>시간표♥︎</title>
+<!doctype html><html lang="ko"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>시간표</title>
 <style>
 :root{--bg:#fff2f6;--card:#fffafd;--ink:#61253e;--sub:#90536c;--accent:#b51e60;--edge:#f5bed4;--wash:#ffe3ee;--dot:#fbdce7;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#28131f;--card:#402033;--ink:#ffeaf3;--sub:#ecb5d1;--accent:#ff9bc6;--edge:#774058;--wash:#52243d;--dot:#361929;color-scheme:dark}}
@@ -28,15 +28,16 @@ nav{margin-bottom:15px;font-size:20px;letter-spacing:-.8px}
 footer{margin:18px 0;flex-wrap:wrap}#share{width:100%;padding:15px;font-size:16px}
 dialog{width:min(370px,94%);padding:22px;cursor:auto}dialog::backdrop{background:#37112977}dialog input,dialog select{width:100%;margin:7px 0 16px}dialog input{cursor:text}
 @media(max-width:600px){body{padding:20px 10px}#grid{grid-template-columns:25px repeat(5,minmax(0,1fr));gap:9px 4px;font-size:13px}#grid button{font-size:clamp(12px,3.3vw,15px);border-left-width:3px;padding:1px}nav{font-size:16px}nav button,header button{padding:8px 6px;font-size:13px}h1{font-size:26px}header small{letter-spacing:0}#refresh,#connect{font-size:12px}}
+.jump{display:flex;justify-content:space-between;align-items:center;color:var(--accent);font-weight:bold;margin-bottom:18px}.jump input{padding:7px;font-size:14px;color:inherit;max-width:64%}
 </style>
-<header><div><small>SCHOOL　✦　WEEKLY</small><h1>시간표♥︎<svg aria-hidden="true" width="40" height="36" viewBox="0 0 20 18" shape-rendering="crispEdges"><path fill="#772549" d="M3 1h3v1h1v5h4V2h1V1h3v1h1v6h1v1h1v6h-2v2H2v-2H0V9h1V8h1V2h1Z"/><path fill="#fffafd" d="M3 2h3v6h6V2h3v7h2v6h-2v1H3v-1H1V9h2Z"/><path fill="#ff8abb" d="M4 3h1v4H4zm9 0h1v4h-1zM2 13h3v1H2zm11 0h3v1h-3z"/><path fill="#772549" d="M5 11h1v2H5zm7 0h1v2h-1zM8 13h2v1H8z"/></svg></h1></div><div><button id=connect>인증키</button> <button id=refresh>↻ 새로고침</button></div></header>
+<header><div><small>SCHOOL　✦　WEEKLY</small><h1>시간표<svg aria-hidden="true" width="44" height="36" viewBox="0 0 24 20" shape-rendering="crispEdges"><path fill="#84214d" d="M2 2h5v1h2v2h2v1h2V5h2V3h2V2h5v2h1v8h-2v1h-4v1h2v2h2v2h-4v2h-3v-2h-1v-3h-2v3h-1v2H7v-2H3v-2h2v-2h2v-1H3v-1H1V4h1Z"/><path fill="#ff80ae" d="M3 3h4v1h2v2h1v4H8v1H6v1H3v-1H2V5h1zm18 0h-4v1h-2v2h-1v4h2v1h2v1h3v-1h1V5h-1zM9 11h2v3h-1v3H9v2H8v-2H5v-1h2v-2h2zm6 0h-2v3h1v3h1v2h1v-2h3v-1h-2v-2h-2z"/><path fill="#d73776" d="M6 7h4v2H8V8H6zm12 0h-4v2h2V8h2z"/><path fill="#ffb5d4" d="M11 7h2v4h-2Z"/><path fill="#fff2f7" d="M3 5h1V4h2v1H4v2H3zm15-1h2v1h1v2h-1V5h-2z"/></svg></h1></div><div><button id=connect>인증키</button> <button id=refresh>↻ 새로고침</button></div></header>
 <dialog id=auth><form id=access autocomplete=off><nav><strong>나이스 시간표 연결</strong><button type=button onclick="auth.close()">✕</button></nav>
 <label>인증키<input id=token type=password required autocomplete=off placeholder="발급받은 키 붙여넣기"></label>
 <p>선택한 주의 1~7교시를 조회해요. 키는 나이스로만 전송하고 시간표만 이 브라우저에 저장해요.</p>
 <button style="background:#ed6b9e;color:white">시간표 불러오기</button></form></dialog>
 <dialog id=schoolBox><form id=schoolForm><button type=button id=common>우리 학교 공유 시간표</button><p>다른 학교를 직접 조회하려면 학교명을 입력해 주세요.</p><label><input id=schoolName required placeholder="고등학교 이름 전체 입력"></label><p id=notice></p><button>학교 저장</button> <button type=button onclick="schoolBox.close()">닫기</button></form></dialog>
 <button id=campus></button><section><label>GRADE<select id=grade aria-label="학년"></select></label><label>CLASS<select id=room aria-label="반"></select></label></section>
-<main><nav><strong id=week></strong><div><button id=prev aria-label="지난주">〈</button> <button id=now>이번 주</button> <button id=next aria-label="다음 주">〉</button></div></nav>
+<main><label class="jump">날짜로 이동 <input type=date id=pick></label><nav><strong id=week></strong><div><button id=prev aria-label="지난주">〈</button> <button id=now>이번 주</button> <button id=next aria-label="다음 주">〉</button></div></nav>
 <div id=grid></div><footer><span id=status></span><span>칸을 눌러 수정하기 ♡</span></footer><button id=share>친구에게 시간표 공유하기 ♡</button></main>
 <dialog id=editor><form><nav><strong id=titleText></strong><button type=button onclick="editor.close()">✕</button></nav>
 <label>과목<input id=subject maxlength=20></label><label>선생님<input id=teacher maxlength=12></label><label>색상<select id=color><option value="">자동</option></select></label><footer><button type=button id=reset>원래대로</button><button id=save>저장하기</button></footer></form></dialog>
@@ -85,10 +86,22 @@ schoolForm.onsubmit=async e=>{
  }catch{notice.textContent='나이스 연결 실패. 잠시 후 다시 시도해 주세요.'}
 }
 grade.onchange=room.onchange=()=>{selectClass();loadWeek('')}
-let offset=0,key,dates
+const ymd=d=>iso(d).replace(/(....)(..)(..)/,'$1-$2-$3')
+const monday=new Date(today.getFullYear(),today.getMonth(),today.getDate()-(today.getDay()+6)%7)
+const march=new Date(today.getFullYear()-(today.getMonth()<2?1:0),2,1)
+const weekOf=value=>Math.floor((Date.parse(value)-Date.parse(ymd(monday)))/604800000)
+const earliest=weekOf(ymd(march))
+pick.min=ymd(march)
+pick.max=ymd(new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+13))
+const limit=n=>Number.isFinite(n)?Math.max(earliest,Math.min(n,1)):0
+let offset=limit(weekOf(params.get('week')||'')),key,dates
+pick.onchange=()=>move(weekOf(pick.value))
+function bounds(){prev.disabled=offset<=earliest;next.disabled=offset>=1}
 function draw(){
  dates=Array.from({length:5},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()-(today.getDay()+6)%7+7*offset+i))
  const a=dates[0],b=dates[4]
+ pick.value=ymd(a<march?march:a)
+ bounds()
  week.textContent=a.getMonth()+1+'월 '+a.getDate()+'일 – '+(b.getMonth()+1)+'월 '+b.getDate()+'일'
  grid.replaceChildren()
  function cell(t,tag='div'){let el=document.createElement(tag);el.textContent=t;grid.append(el);return el}
@@ -99,7 +112,7 @@ function draw(){
  dates.forEach((d,i)=>{
  const day=iso(d),k=day+p,r=cache[day],raw=r?r.rows[p]:base[day]?.[p],v=edits[k]||{s:raw||'',t:'',c:''},s=v.s
  const unknown=!edits[k]&&!raw&&p<=(r?.count??(base[day]?counts[i]:7))
- const el=cell(s.replace(/^공통|^통합|^\[보강\]|2$/g,'')||(unknown?'미확인':'–'),'button')
+ const el=cell(s.replace(/^공통|^통합|^\[보강\]|2$/g,'')||(unknown?(school.code==='shared'?'…':'미확인'):'–'),'button')
  const ci=['국어','수학','영어','과학','사회','한국사'].findIndex(x=>s.includes(x))
  const tone=v.c!==''?v.c:ci<0?s.length%6:ci
  if(s){el.style.setProperty('--tint',colors[tone]);el.style.setProperty('--stripe',['#ff97be','#edafcc','#ffaf94','#d9a9ed','#ffc38d','#dc9aca'][tone])}
@@ -113,13 +126,13 @@ function draw(){
 function persist(){localStorage[prefix+"edit"]=JSON.stringify(edits);editor.close();draw()}
 editor.querySelector('form').onsubmit=e=>{e.preventDefault();edits[key]={s:subject.value.trim(),t:teacher.value.trim(),c:color.value};persist()}
 reset.onclick=()=>{delete edits[key];persist()}
-function move(n){offset=n;draw();loadWeek('')}
+function move(n){offset=limit(n);draw();loadWeek('')}
 prev.onclick=()=>move(offset-1);next.onclick=()=>move(offset+1);now.onclick=()=>move(0)
 share.onclick=async()=>{
  const url=new URL(location.href)
- url.hash='class='+grade.value+'-'+room.value
+ url.hash='class='+grade.value+'-'+room.value+(offset?'&week='+ymd(dates[0]):'')
  try{
- if(navigator.share)await navigator.share({title:'시간표♥︎',url:url.href})
+ if(navigator.share)await navigator.share({title:'시간표',url:url.href})
  else{await navigator.clipboard.writeText(url.href);share.textContent='링크 복사 완료 ♥';setTimeout(()=>share.textContent='친구에게 시간표 공유하기 ♡',1800)}
  }catch(e){if(e.name!=='AbortError')prompt('링크를 복사해 주세요',url.href)}
 }
@@ -127,17 +140,22 @@ async function loadShared(){
  const msg=document.querySelector('#status')
  msg.textContent='공유 시간표 확인 중…'
  try{
+ if(!sharedData||Date.now()-sharedData.saved>300000){
  const res=await fetch('https://raw.githubusercontent.com/hayuling/mongle-time/main/schedule.json',{cache:'no-store',signal:AbortSignal.timeout(9000)})
  if(!res.ok)throw Error()
- const data=await res.json()
- const delta=Math.round((Date.parse(iso(dates[0]).replace(/(....)(..)(..)/,'$1-$2-$3'))-Date.parse(data.monday))/86400000)
- if(delta!==0&&delta!==7){msg.textContent='선택한 주의 공유 자료가 없어요';return}
+ const payload=await res.json()
+ if(!payload.classes||!payload.monday)throw Error()
+ sharedData={saved:Date.now(),payload}
+ }
+ const data=sharedData.payload
+ if(ymd(dates[0])<(data.first||data.monday)||Date.parse(ymd(dates[0]))>Date.parse(data.monday)+604800000){
+ msg.textContent='이 주의 자료는 아직 갱신되지 않았어요';return}
  const rows=data.classes[grade.value+'-'+room.value]||{}
  for(const d of dates){const k=iso(d);cache[k]={rows:rows[k]||{},count:0}}
  localStorage[prefix+'data']=JSON.stringify(cache)
  draw()
- msg.textContent=dates.some(d=>rows[iso(d)])?'나이스 · 우리 학교 공유 시간표':'이 주에는 등록된 수업이 없어요'
- }catch{msg.textContent='공유 자료를 불러올 수 없어요. 학교 버튼에서 직접 조회할 수 있어요.'}
+ msg.textContent=dates.some(d=>rows[iso(d)])?'나이스 · – 표시는 등록된 수업 없음':'이 주에는 등록된 수업이 없어요'
+ }catch{msg.textContent='조회 실패 · 새로고침을 눌러 주세요.'}
 }
 
 connect.onclick=()=>school?auth.showModal():campus.click()
@@ -150,11 +168,11 @@ access.onsubmit=e=>{
  auth.close()
  loadWeek(secret)
 }
-refresh.onclick=()=>loadWeek('')
+refresh.onclick=()=>{sharedData=null;loadWeek('')}
 async function loadWeek(secret){
  if(!school){campus.click();return}
- if(school.code==='shared'){const all=[grade,room,refresh,campus,prev,next,now];all.forEach(x=>x.disabled=true);try{await loadShared()}finally{all.forEach(x=>x.disabled=false)}return}
- const controls=[grade,room,campus,connect,prev,next,now]
+ if(school.code==='shared'){const all=[grade,room,refresh,campus,prev,next,now,pick];all.forEach(x=>x.disabled=true);try{await loadShared()}finally{all.forEach(x=>x.disabled=false);bounds()}return}
+ const controls=[grade,room,campus,connect,prev,next,now,pick]
  controls.forEach(b=>b.disabled=true)
  let incomplete=false, rejected=false
  refresh.disabled=true;refresh.textContent='조회 중…'
@@ -172,7 +190,7 @@ async function loadWeek(secret){
  cache[day]={count:r?.[0].head[0].list_total_count||0,rows:Object.fromEntries((r?.[1].row||[]).map(x=>[x.PERIO,x.ITRT_CNTNT]))};ok++
  }catch{}}))
  localStorage[prefix+"data"]=JSON.stringify(cache);draw();refresh.disabled=false;refresh.textContent='↻ 새로고침'
- controls.forEach(b=>b.disabled=false)
+ controls.forEach(b=>b.disabled=false);bounds()
  document.querySelector('#status').textContent=rejected?'인증키를 확인해 주세요':incomplete?'일부 교시 미확인 · 인증키로 다시 조회해 주세요':ok<5?'조회 실패 · 연결과 인증키를 확인해 주세요':dates.every(d=>!cache[iso(d)].count)?'이 주에는 등록된 수업이 없어요':'나이스 시간표 업데이트 완료 ♡'
 }
 selectClass()
