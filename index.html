@@ -27,7 +27,7 @@ nav{margin-bottom:10px;font-size:20px;letter-spacing:-.8px}
 footer{margin:18px 0;flex-wrap:wrap}
 @media(max-width:600px){body{padding:20px 10px}#grid{grid-template-columns:25px repeat(5,minmax(0,1fr));gap:6px 4px;font-size:13px}#grid span.lesson{font-size:clamp(12px,3.3vw,15px);border-left-width:3px;padding:1px}nav{font-size:16px}nav button,header button{padding:8px 6px;font-size:13px}h1{font-size:26px}header small{letter-spacing:0}#refresh{font-size:12px}}
 .jump{display:flex;justify-content:space-between;align-items:center;color:var(--accent);font-weight:bold;margin-bottom:12px}.jump input{padding:7px;font-size:14px;color:inherit;max-width:64%}
-#weekMenu{width:100%;margin-bottom:12px;color:var(--accent);background:var(--wash);font-weight:700}.jump[hidden],#now[hidden]{display:none}button:disabled{opacity:.5}
+#weekMenu{min-width:0;flex:1;text-align:center;font-size:clamp(13px,4vw,16px);padding:10px 4px;color:var(--accent);background:var(--wash);font-weight:700}.jump[hidden]{display:none}button:disabled{opacity:.5}
 #grid span.lesson.changed{background:#ff91b9;color:#641037;border-color:#e4518a;box-shadow:0 3px #eb6699}
 #grid span.lesson.changed small{color:#74163f}
 #pin{padding:2px;border:1px solid transparent;box-shadow:none;background:none;line-height:0}
@@ -39,11 +39,14 @@ footer{margin:18px 0;flex-wrap:wrap}
 </style>
 <header><div><small>SCHOOL　✦　WEEKLY</small><h1>시간표<button id=pin aria-label="이 반 북마크" aria-pressed="false"><svg aria-hidden="true" width="44" height="36" viewBox="0 0 24 20" shape-rendering="crispEdges"><path fill="#84214d" d="M2 2h5v1h2v2h2v1h2V5h2V3h2V2h5v2h1v8h-2v1h-4v1h2v2h2v2h-4v2h-3v-2h-1v-3h-2v3h-1v2H7v-2H3v-2h2v-2h2v-1H3v-1H1V4h1Z"/><path fill="#ff80ae" d="M3 3h4v1h2v2h1v4H8v1H6v1H3v-1H2V5h1zm18 0h-4v1h-2v2h-1v4h2v1h2v1h3v-1h1V5h-1zM9 11h2v3h-1v3H9v2H8v-2H5v-1h2v-2h2zm6 0h-2v3h1v3h1v2h1v-2h3v-1h-2v-2h-2z"/><path fill="#d73776" d="M6 7h4v2H8V8H6zm12 0h-4v2h2V8h2z"/><path fill="#ffb5d4" d="M11 7h2v4h-2Z"/><path fill="#fff2f7" d="M3 5h1V4h2v1H4v2H3zm15-1h2v1h1v2h-1V5h-2z"/></svg></button></h1></div><div> <button id=refresh>↻ 새로고침</button></div></header><div id=pinNote role=status></div>
 <section><label>GRADE<select id=grade aria-label="학년"></select></label><label>CLASS<select id=room aria-label="반"></select></label></section>
-<main><select id=weekMenu aria-label="시간표 기간"><option value="0">이번 주</option><option value="1">다음 주</option><option value="past">지난 시간표 보기</option></select><label class="jump" id=pastDates hidden>지난 날짜 선택 <input type=date id=pick></label><nav><strong id=week></strong><div><button id=prev aria-label="지난주">〈</button> <button id=now>이번 주</button> <button id=next aria-label="다음 주">〉</button></div></nav>
+<main><nav><button id=prev aria-label="이전 주">〈</button><select id=weekMenu aria-label="시간표 기간"><option value="0"></option><option value="1"></option><option value="past">지난 시간표 보기</option></select><button id=next aria-label="이후 주">〉</button></nav>
+<label class="jump" id=pastDates hidden>지난 날짜 선택 <input type=date id=pick></label>
 <div id=grid></div><footer><span id=status></span></footer></main>
 <script>
 const colors=['#ffd6e5','#ffe5ef','#ffe1dc','#f5e5ff','#ffecea','#fbd9f1']
-const today=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'})), iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('')
+const koreaDate=()=>new Date(new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,10)+'T12:00:00')
+let today=koreaDate()
+const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('')
 const params=new URLSearchParams(location.hash.slice(1))
 const linkClass=/^[123]-[1-6]$/.test(params.get('class'))?params.get('class'):null
 let sharedData=null
@@ -75,29 +78,39 @@ function selectClass(){
 }
 grade.onchange=room.onchange=()=>{selectClass();loadWeek()}
 const ymd=d=>iso(d).replace(/(....)(..)(..)/,'$1-$2-$3')
-const monday=new Date(today.getFullYear(),today.getMonth(),today.getDate()-(today.getDay()+6)%7)
-const march=new Date(today.getFullYear()-(today.getMonth()<2?1:0),2,1)
+let monday,march,earliest
 const weekOf=value=>Math.floor((Date.parse(value)-Date.parse(ymd(monday)))/604800000)
-const earliest=weekOf(ymd(march))
-pick.min=ymd(march)
-pick.max=ymd(new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()-1))
-weekMenu.options[2].disabled=earliest>=0
+const fromMonday=days=>new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+days,12)
+function updateCalendar(){
+ const weekday=today.getDay()
+ const shift=weekday===6?2:1-weekday
+ monday=new Date(today.getFullYear(),today.getMonth(),today.getDate()+shift,12)
+ march=new Date(today.getFullYear()-(today.getMonth()<2?1:0),2,1)
+ earliest=weekOf(ymd(march))
+ pick.min=ymd(march)
+ pick.max=ymd(fromMonday(-1))
+ for(let i=0;i<2;i++){
+  const start=ymd(fromMonday(7*i)).slice(2)
+  const end=ymd(fromMonday(7*i+5)).slice(2)
+  weekMenu.options[i].textContent=start+' ~ '+end
+ }
+ weekMenu.options[2].disabled=earliest>=0
+}
+updateCalendar()
 weekMenu.onchange=()=>move(weekMenu.value==='past'?-1:Number(weekMenu.value))
 const limit=n=>Number.isFinite(n)?Math.max(earliest,Math.min(n,1)):0
-let offset=params.has('week')?limit(weekOf(params.get('week'))):([0,6].includes(today.getDay())?1:0),dates
+let offset=params.has('week')?limit(weekOf(params.get('week'))):0,dates
 pick.onchange=()=>move(weekOf(pick.value))
 function bounds(){prev.disabled=offset<=earliest;next.disabled=offset>=1}
 // Confirmed class swaps, only while the source still shows the old subject.
 const swaps={'1-4':{'202612211':['공통수학2','통합사회2'],'202612232':['통합사회2','공통수학2']}}
 function draw(){
- dates=Array.from({length:5},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()-(today.getDay()+6)%7+7*offset+i))
- const a=dates[0],b=dates[4]
+ dates=Array.from({length:5},(_,i)=>fromMonday(7*offset+i))
+ const a=dates[0]
  weekMenu.value=offset<0?'past':String(offset)
  pastDates.hidden=offset>=0
- now.hidden=offset===0
  if(offset<0)pick.value=ymd(a<march?march:a)
  bounds()
- week.textContent=a.getMonth()+1+'월 '+a.getDate()+'일 – '+(b.getMonth()+1)+'월 '+b.getDate()+'일'
  grid.replaceChildren()
  function cell(t,tag='div'){let el=document.createElement(tag);el.textContent=t;grid.append(el);return el}
  cell('교시')
@@ -126,7 +139,7 @@ function draw(){
  document.querySelector('#status').textContent=dates.some(d=>cache[iso(d)])?sourceText():'저장된 자료 없음 · 새로고침으로 조회'
 }
 function move(n){offset=limit(n);draw();loadWeek()}
-prev.onclick=()=>move(offset-1);next.onclick=()=>move(offset+1);now.onclick=()=>move(0)
+prev.onclick=()=>move(offset-1);next.onclick=()=>move(offset+1)
 function sourceText(){
  return dates.some(d=>cache[iso(d)]?.student)?'컴시간':'나이스 · – 표시는 등록된 수업 없음'
 }
@@ -164,6 +177,14 @@ async function loadShared(){
  }catch{msg.textContent='조회 실패 · 새로고침을 눌러 주세요.'}
 }
 function autoRefresh(){
+ const current=koreaDate()
+ if(!document.hidden&&!refresh.disabled&&iso(current)!==iso(today)){
+  today=current
+  updateCalendar()
+  sharedData=null
+  move(0)
+  return
+ }
  if(!document.hidden&&!refresh.disabled&&Date.now()-lastCheck>=60000){
  sharedData=null
  loadWeek()
@@ -173,7 +194,7 @@ setInterval(autoRefresh,65000)
 document.addEventListener('visibilitychange',autoRefresh)
 refresh.onclick=()=>{sharedData=null;loadWeek()}
 async function loadWeek(){
- const all=[grade,room,refresh,prev,next,now,pick,weekMenu]
+ const all=[grade,room,refresh,prev,next,pick,weekMenu]
  all.forEach(x=>x.disabled=true)
  try{await loadShared()}finally{all.forEach(x=>x.disabled=false);bounds()}
 }
