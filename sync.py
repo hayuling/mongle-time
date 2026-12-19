@@ -17,6 +17,7 @@ def update():
     file = Path('schedule.json')
     old = json.loads(file.read_text()) if file.exists() else {}
     result = old.get('classes',{}) if old.get('first')==str(first) else {}
+    changes = old.get('changes',{}) if old.get('first')==str(first) else {}
     for week in range(0,(monday-first).days+8,7):
         start = first + timedelta(days=week)
         if result and start<monday-timedelta(days=7) and str(start)<old.get('monday','') and old.get('first')==str(first):
@@ -51,8 +52,16 @@ def update():
         else:
             sys.exit('조회 페이지 한도 초과')
         for group, records in fresh.items():
-            result.setdefault(group,{}).update(records)
-    file.write_text(json.dumps(dict(first=str(first),monday=str(monday),classes=result),ensure_ascii=False,sort_keys=True))
+            saved = result.setdefault(group,{})
+            for day, subjects in records.items():
+                if day in saved:
+                    original = changes.get(group,{}).get(day, saved[day])
+                    if original != subjects:
+                        changes.setdefault(group,{})[day] = original
+                    elif day in changes.get(group,{}):
+                        del changes[group][day]
+                saved[day] = subjects
+    file.write_text(json.dumps(dict(first=str(first),monday=str(monday),classes=result,changes=changes),ensure_ascii=False,sort_keys=True))
 
 if __name__=='__main__':
     try:
