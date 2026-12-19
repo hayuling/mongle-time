@@ -29,6 +29,8 @@ dialog{width:min(370px,94%);padding:22px;cursor:auto}dialog::backdrop{background
 @media(max-width:600px){body{padding:20px 10px}#grid{grid-template-columns:25px repeat(5,minmax(0,1fr));gap:9px 4px;font-size:13px}#grid button{font-size:clamp(12px,3.3vw,15px);border-left-width:3px;padding:1px}nav{font-size:16px}nav button,header button{padding:8px 6px;font-size:13px}h1{font-size:26px}header small{letter-spacing:0}#refresh{font-size:12px}}
 .jump{display:flex;justify-content:space-between;align-items:center;color:var(--accent);font-weight:bold;margin-bottom:18px}.jump input{padding:7px;font-size:14px;color:inherit;max-width:64%}
 #weekMenu{width:100%;margin-bottom:18px;color:var(--accent);background:var(--wash);font-weight:700}.jump[hidden],#now[hidden]{display:none}button:disabled{opacity:.5}
+#grid button.changed{background:#bf2366;color:white;border-color:#95154c;box-shadow:0 3px #901344}
+#grid button.changed small{color:white}
 </style>
 <header><div><small>SCHOOL　✦　WEEKLY</small><h1>시간표<svg aria-hidden="true" width="44" height="36" viewBox="0 0 24 20" shape-rendering="crispEdges"><path fill="#84214d" d="M2 2h5v1h2v2h2v1h2V5h2V3h2V2h5v2h1v8h-2v1h-4v1h2v2h2v2h-4v2h-3v-2h-1v-3h-2v3h-1v2H7v-2H3v-2h2v-2h2v-1H3v-1H1V4h1Z"/><path fill="#ff80ae" d="M3 3h4v1h2v2h1v4H8v1H6v1H3v-1H2V5h1zm18 0h-4v1h-2v2h-1v4h2v1h2v1h3v-1h1V5h-1zM9 11h2v3h-1v3H9v2H8v-2H5v-1h2v-2h2zm6 0h-2v3h1v3h1v2h1v-2h3v-1h-2v-2h-2z"/><path fill="#d73776" d="M6 7h4v2H8V8H6zm12 0h-4v2h2V8h2z"/><path fill="#ffb5d4" d="M11 7h2v4h-2Z"/><path fill="#fff2f7" d="M3 5h1V4h2v1H4v2H3zm15-1h2v1h1v2h-1V5h-2z"/></svg></h1></div><div> <button id=refresh>↻ 새로고침</button></div></header>
 <section><label>GRADE<select id=grade aria-label="학년"></select></label><label>CLASS<select id=room aria-label="반"></select></label></section>
@@ -70,6 +72,8 @@ const limit=n=>Number.isFinite(n)?Math.max(earliest,Math.min(n,1)):0
 let offset=limit(weekOf(params.get('week')||'')),key,dates
 pick.onchange=()=>move(weekOf(pick.value))
 function bounds(){prev.disabled=offset<=earliest;next.disabled=offset>=1}
+// Confirmed class swaps, only while the source still shows the old subject.
+const swaps={'1-4':{'202612211':['공통수학2','통합사회2'],'202612232':['통합사회2','공통수학2']}}
 function draw(){
  dates=Array.from({length:5},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()-(today.getDay()+6)%7+7*offset+i))
  const a=dates[0],b=dates[4]
@@ -86,21 +90,27 @@ function draw(){
  for(let p=1;p<=7;p++){
  cell(p)
  dates.forEach((d,i)=>{
- const day=iso(d),k=day+p,r=cache[day],raw=r?.rows[p],v=edits[k]||{s:raw||'',t:'',c:''},s=v.s
+ const day=iso(d),k=day+p,r=cache[day],raw=r?.rows[p]
+ const swap=swaps[grade.value+'-'+room.value]?.[k]
+ const corrected=!!swap&&raw===swap[0]
+ const current=corrected?swap[1]:(raw||'')
+ const v=edits[k]||{t:'',c:''},s=v.s??current
+ const changed=corrected||!!(swap&&raw===swap[1])||!!(r?.original&&r.original[p]!==raw)||s!==current||s.includes('[보강]')
  const unknown=!edits[k]&&!raw&&p<=(r?.count??7)
  const el=cell(s.replace(/^공통|^통합|^\[보강\]|2$/g,'')||(unknown?'…':'–'),'button')
  const ci=['국어','수학','영어','과학','사회','한국사'].findIndex(x=>s.includes(x))
  const tone=v.c!==''?v.c:ci<0?s.length%6:ci
  if(s){el.style.setProperty('--tint',colors[tone]);el.style.setProperty('--stripe',['#ff97be','#edafcc','#ffaf94','#d9a9ed','#ffc38d','#dc9aca'][tone])}
- if(!s)el.style.color='#ac8596'
+ if(changed)el.className='changed'
+ else if(!s)el.style.color='#ac8596'
  if(v.t||s.includes('[보강]')){let sub=document.createElement('small');sub.textContent=(s.includes('[보강]')?'보강 ':'')+v.t;el.append(sub)}
- el.onclick=()=>{key=k;titleText.textContent='월화수목금'[i]+'요일 '+p+'교시';subject.value=s;teacher.value=v.t;color.value=v.c;editor.showModal()}
+ el.onclick=()=>{key=k;editor.defaultSubject=current;titleText.textContent='월화수목금'[i]+'요일 '+p+'교시';subject.value=s;teacher.value=v.t;color.value=v.c;editor.showModal()}
  })
  }
  document.querySelector('#status').textContent=dates.some(d=>cache[iso(d)])?'나이스 · 우리 학교 공유 시간표':'저장된 자료 없음 · 새로고침으로 조회'
 }
 function persist(){localStorage[prefix+"edit"]=JSON.stringify(edits);editor.close();draw()}
-editor.querySelector('form').onsubmit=e=>{e.preventDefault();edits[key]={s:subject.value.trim(),t:teacher.value.trim(),c:color.value};persist()}
+editor.querySelector('form').onsubmit=e=>{e.preventDefault();edits[key]={s:subject.value.trim()===editor.defaultSubject?undefined:subject.value.trim(),t:teacher.value.trim(),c:color.value};persist()}
 reset.onclick=()=>{delete edits[key];persist()}
 function move(n){offset=limit(n);draw();loadWeek()}
 prev.onclick=()=>move(offset-1);next.onclick=()=>move(offset+1);now.onclick=()=>move(0)
@@ -127,7 +137,7 @@ async function loadShared(){
  if(ymd(dates[0])<(data.first||data.monday)||Date.parse(ymd(dates[0]))>Date.parse(data.monday)+604800000){
  msg.textContent='이 주의 자료는 아직 갱신되지 않았어요';return}
  const rows=data.classes[grade.value+'-'+room.value]||{}
- for(const d of dates){const k=iso(d);cache[k]={rows:rows[k]||{},count:0}}
+ for(const d of dates){const k=iso(d);cache[k]={rows:rows[k]||{},count:0,original:data.changes?.[grade.value+'-'+room.value]?.[k]}}
  localStorage[prefix+'data']=JSON.stringify(cache)
  draw()
  msg.textContent=dates.some(d=>rows[iso(d)])?'나이스 · – 표시는 등록된 수업 없음':'이 주에는 등록된 수업이 없어요'
