@@ -2,8 +2,14 @@ name: Student timetable
 on:
   workflow_dispatch:
   schedule:
-    - cron: '8,38 21-23,0-7 * * 0-5'
-    - cron: '8 9,12,15,18 * * *'
+    - cron: '*/5 21-23 * * 0-4'
+    - cron: '*/5 0-7 * * 1-5'
+    - cron: '8,38 8-13 * * *'
+    - cron: '8 14,17,20 * * *'
+    - cron: '8,38 21-23 * * 5,6'
+    - cron: '8,38 0-7 * * 0,6'
+concurrency:
+  group: student-timetable
 permissions:
   contents: write
 jobs:
@@ -66,6 +72,7 @@ jobs:
                               target.setdefault(date,{})[str(period)]=[subject,teacher,'변경' in style]
               b.close()
               if len(results)!=18 or not all(len(days)>=5 for days in results.values()):raise ValueError('incomplete')
+              if not any(cell[0] for days in results.values() for day in days.values() for cell in day.values()):raise ValueError('no subjects')
               print('classes',len(results),'days',len(results['1-4']))
               pathlib.Path('student.json').write_text(json.dumps(results,ensure_ascii=False,sort_keys=True))
           PY
