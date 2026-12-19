@@ -1,0 +1,38 @@
+name: Student timetable
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install playwright==1.55.0
+      - name: Read visible student timetable
+        env:
+          SCHOOL: ${{ secrets.SCHOOL }}
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request,shutil
+          from playwright.sync_api import sync_playwright
+          code=os.getenv('SCHOOL','').strip()
+          with urllib.request.urlopen('https://open.neis.go.kr/hub/schoolInfo?Type=json&SD_SCHUL_CODE='+code) as f:
+              name=json.load(f)['schoolInfo'][1]['row'][0]['SCHUL_NM']
+          with sync_playwright() as p:
+              b=p.chromium.launch(executable_path=shutil.which('google-chrome'))
+              t=b.new_page()
+              t.on('dialog',lambda d:(print('dialog',d.message[:50]),d.dismiss()))
+              t.set_default_timeout(10000)
+              t.goto('http://comci.net:4082/st')
+              t.fill('#sc',name[:4])
+              t.press('#sc','Tab')
+              t.locator('#학교명단검색 tr').filter(has_text=name).first.click()
+              t.wait_for_selector('#hour td')
+              print('dates',t.locator('#nal').inner_text()[:120])
+              print('classes',t.locator('#ba').inner_text()[:120])
+              print('cells',t.locator('#hour tr').evaluate_all('rs=>rs.slice(0,4).map(r=>Array.from(r.cells,c=>[c.className,c.innerText.split("\\n")[0].slice(0,2)]))'))
+          PY
