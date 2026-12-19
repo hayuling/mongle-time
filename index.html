@@ -29,6 +29,7 @@ footer{margin:18px 0;flex-wrap:wrap}#share{width:100%;padding:15px;font-size:16p
 dialog{width:min(370px,94%);padding:22px;cursor:auto}dialog::backdrop{background:#37112977}dialog input,dialog select{width:100%;margin:7px 0 16px}dialog input{cursor:text}
 @media(max-width:600px){body{padding:20px 10px}#grid{grid-template-columns:25px repeat(5,minmax(0,1fr));gap:9px 4px;font-size:13px}#grid button{font-size:clamp(12px,3.3vw,15px);border-left-width:3px;padding:1px}nav{font-size:16px}nav button,header button{padding:8px 6px;font-size:13px}h1{font-size:26px}header small{letter-spacing:0}#refresh,#connect{font-size:12px}}
 .jump{display:flex;justify-content:space-between;align-items:center;color:var(--accent);font-weight:bold;margin-bottom:18px}.jump input{padding:7px;font-size:14px;color:inherit;max-width:64%}
+#weekMenu{width:100%;margin-bottom:18px;color:var(--accent);background:var(--wash);font-weight:700}.jump[hidden],#now[hidden]{display:none}button:disabled{opacity:.5}
 </style>
 <header><div><small>SCHOOL　✦　WEEKLY</small><h1>시간표<svg aria-hidden="true" width="44" height="36" viewBox="0 0 24 20" shape-rendering="crispEdges"><path fill="#84214d" d="M2 2h5v1h2v2h2v1h2V5h2V3h2V2h5v2h1v8h-2v1h-4v1h2v2h2v2h-4v2h-3v-2h-1v-3h-2v3h-1v2H7v-2H3v-2h2v-2h2v-1H3v-1H1V4h1Z"/><path fill="#ff80ae" d="M3 3h4v1h2v2h1v4H8v1H6v1H3v-1H2V5h1zm18 0h-4v1h-2v2h-1v4h2v1h2v1h3v-1h1V5h-1zM9 11h2v3h-1v3H9v2H8v-2H5v-1h2v-2h2zm6 0h-2v3h1v3h1v2h1v-2h3v-1h-2v-2h-2z"/><path fill="#d73776" d="M6 7h4v2H8V8H6zm12 0h-4v2h2V8h2z"/><path fill="#ffb5d4" d="M11 7h2v4h-2Z"/><path fill="#fff2f7" d="M3 5h1V4h2v1H4v2H3zm15-1h2v1h1v2h-1V5h-2z"/></svg></h1></div><div><button id=connect>인증키</button> <button id=refresh>↻ 새로고침</button></div></header>
 <dialog id=auth><form id=access autocomplete=off><nav><strong>나이스 시간표 연결</strong><button type=button onclick="auth.close()">✕</button></nav>
@@ -37,7 +38,7 @@ dialog{width:min(370px,94%);padding:22px;cursor:auto}dialog::backdrop{background
 <button style="background:#ed6b9e;color:white">시간표 불러오기</button></form></dialog>
 <dialog id=schoolBox><form id=schoolForm><button type=button id=common>우리 학교 공유 시간표</button><p>다른 학교를 직접 조회하려면 학교명을 입력해 주세요.</p><label><input id=schoolName required placeholder="고등학교 이름 전체 입력"></label><p id=notice></p><button>학교 저장</button> <button type=button onclick="schoolBox.close()">닫기</button></form></dialog>
 <button id=campus></button><section><label>GRADE<select id=grade aria-label="학년"></select></label><label>CLASS<select id=room aria-label="반"></select></label></section>
-<main><label class="jump">날짜로 이동 <input type=date id=pick></label><nav><strong id=week></strong><div><button id=prev aria-label="지난주">〈</button> <button id=now>이번 주</button> <button id=next aria-label="다음 주">〉</button></div></nav>
+<main><select id=weekMenu aria-label="시간표 기간"><option value="0">이번 주</option><option value="1">다음 주</option><option value="past">지난 시간표 보기</option></select><label class="jump" id=pastDates hidden>지난 날짜 선택 <input type=date id=pick></label><nav><strong id=week></strong><div><button id=prev aria-label="지난주">〈</button> <button id=now>이번 주</button> <button id=next aria-label="다음 주">〉</button></div></nav>
 <div id=grid></div><footer><span id=status></span><span>칸을 눌러 수정하기 ♡</span></footer><button id=share>친구에게 시간표 공유하기 ♡</button></main>
 <dialog id=editor><form><nav><strong id=titleText></strong><button type=button onclick="editor.close()">✕</button></nav>
 <label>과목<input id=subject maxlength=20></label><label>선생님<input id=teacher maxlength=12></label><label>색상<select id=color><option value="">자동</option></select></label><footer><button type=button id=reset>원래대로</button><button id=save>저장하기</button></footer></form></dialog>
@@ -92,7 +93,9 @@ const march=new Date(today.getFullYear()-(today.getMonth()<2?1:0),2,1)
 const weekOf=value=>Math.floor((Date.parse(value)-Date.parse(ymd(monday)))/604800000)
 const earliest=weekOf(ymd(march))
 pick.min=ymd(march)
-pick.max=ymd(new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+13))
+pick.max=ymd(new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()-1))
+weekMenu.options[2].disabled=earliest>=0
+weekMenu.onchange=()=>move(weekMenu.value==='past'?-1:Number(weekMenu.value))
 const limit=n=>Number.isFinite(n)?Math.max(earliest,Math.min(n,1)):0
 let offset=limit(weekOf(params.get('week')||'')),key,dates
 pick.onchange=()=>move(weekOf(pick.value))
@@ -100,7 +103,10 @@ function bounds(){prev.disabled=offset<=earliest;next.disabled=offset>=1}
 function draw(){
  dates=Array.from({length:5},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()-(today.getDay()+6)%7+7*offset+i))
  const a=dates[0],b=dates[4]
- pick.value=ymd(a<march?march:a)
+ weekMenu.value=offset<0?'past':String(offset)
+ pastDates.hidden=offset>=0
+ now.hidden=offset===0
+ if(offset<0)pick.value=ymd(a<march?march:a)
  bounds()
  week.textContent=a.getMonth()+1+'월 '+a.getDate()+'일 – '+(b.getMonth()+1)+'월 '+b.getDate()+'일'
  grid.replaceChildren()
@@ -171,8 +177,8 @@ access.onsubmit=e=>{
 refresh.onclick=()=>{sharedData=null;loadWeek('')}
 async function loadWeek(secret){
  if(!school){campus.click();return}
- if(school.code==='shared'){const all=[grade,room,refresh,campus,prev,next,now,pick];all.forEach(x=>x.disabled=true);try{await loadShared()}finally{all.forEach(x=>x.disabled=false);bounds()}return}
- const controls=[grade,room,campus,connect,prev,next,now,pick]
+ if(school.code==='shared'){const all=[grade,room,refresh,campus,prev,next,now,pick,weekMenu];all.forEach(x=>x.disabled=true);try{await loadShared()}finally{all.forEach(x=>x.disabled=false);bounds()}return}
+ const controls=[grade,room,campus,connect,prev,next,now,pick,weekMenu]
  controls.forEach(b=>b.disabled=true)
  let incomplete=false, rejected=false
  refresh.disabled=true;refresh.textContent='조회 중…'
