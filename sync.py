@@ -24,7 +24,7 @@ def update():
         end = start + timedelta(days=4)
         params = dict(KEY=key,Type='json',ATPT_OFCDC_SC_CODE='M10',SD_SCHUL_CODE=code,
                       TI_FROM_YMD=start.strftime('%Y%m%d'),TI_TO_YMD=end.strftime('%Y%m%d'),pSize=1000)
-        days = {(start+timedelta(days=i)).strftime('%Y%m%d') for i in range(5)}
+        days = {(start+timedelta(days=i)).strftime('%Y%m%d') for i in range(5) if start+timedelta(days=i)>=march}
         fresh = {}
         for page in range(1,11):
             query = urlencode(dict(params,pIndex=page))
