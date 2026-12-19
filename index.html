@@ -1,43 +1,59 @@
 <!doctype html><html lang="ko"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>시간표♥︎</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1020px;padding:0 24px 30px;background:radial-gradient(#f9dfeb 1px,transparent 1px) 0 0/20px 20px,#fff7fa;color:#563748;font:15px 'Noto Sans KR',sans-serif;letter-spacing:-.5px}
-header,nav,section,footer{display:flex;align-items:center;justify-content:space-between}header{height:76px;font-size:21px;font-weight:900;color:#ce427f}button,input,select{font:inherit;color:inherit;border:1px solid #f6dce8;background:white;border-radius:14px;padding:9px 14px}button{cursor:pointer;font-weight:bold;transition:.15s}button:hover{transform:translateY(-2px);box-shadow:0 4px 10px #c64b8226}header button,nav button{font-size:14px}
-section{background:linear-gradient(115deg,#ffd3e6,#ffe7ef);border-radius:30px;height:165px;padding:0 5%;position:relative;overflow:hidden}svg{height:100%;width:40%;position:absolute;right:2%;bottom:0}h1{margin:9px 0 0;font-size:32px;letter-spacing:-1.8px}section b{color:#af416f;font-size:16px}main,dialog{background:white;border:1px solid #f9dce8;border-radius:26px;box-shadow:0 10px 32px #bb527a10;padding:24px;margin-top:19px}nav{margin-bottom:16px}strong{font-size:21px}#grid{display:grid;grid-template-columns:54px repeat(5,minmax(0,1fr));gap:8px;align-items:stretch}#grid>*{display:flex;align-items:center;justify-content:center;min-height:38px;border-radius:13px;font-weight:bold}#grid button{border:none;min-height:58px;flex-direction:column;padding:4px;overflow-wrap:anywhere;word-break:normal}small,footer{color:#987988;font-size:12px;font-weight:normal}small{margin-top:2px}.today,#save{color:white;background:#ed6b9e}footer{margin-top:18px;gap:10px}dialog{margin:auto;width:min(360px,94%);color:inherit}dialog::backdrop{background:#58243d55}input,select{width:100%;margin:5px 0 14px}dialog button{font-size:14px}
-@media(max-width:650px){body{padding:0 8px 18px}header{height:60px;padding:0 7px;font-size:18px}section{height:125px;border-radius:20px}section b{font-size:12px}h1{font-size:23px}svg{right:-4%;width:48%;height:auto}main{padding:14px 6px;border-radius:18px;margin-top:12px}#grid{gap:4px;grid-template-columns:27px repeat(5,minmax(0,1fr));font-size:12px}#grid button{min-height:54px;border-radius:10px;font-size:clamp(11px,3vw,14px);padding:2px}strong{font-size:16px}nav{padding:0 5px;margin-bottom:10px}nav button,header button{padding:7px 10px}small{font-size:10px}footer{font-size:11px}}
-section select{width:auto;margin:0;padding:8px 12px;font-size:19px;font-weight:bold;color:#a33364}#campus{background:none;border:none;padding:0;color:#983459;text-align:left}section>div{position:relative;z-index:1;max-width:65%}@media(max-width:650px){section select{font-size:14px;padding:6px 3px}#campus{font-size:12px}h1{font-size:17px}header button{font-size:12px;padding:6px}}
+:root{--bg:#fff2f6;--card:#fffafd;--ink:#61253e;--sub:#90536c;--accent:#b51e60;--edge:#f5bed4;--wash:#ffe3ee;--dot:#fbdce7;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#28131f;--card:#402033;--ink:#ffeaf3;--sub:#ecb5d1;--accent:#ff9bc6;--edge:#774058;--wash:#52243d;--dot:#361929;color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:radial-gradient(var(--dot) 1px,transparent 1.2px) 0 0/14px 14px var(--bg);color:var(--ink);font:16px -apple-system,sans-serif;max-width:800px;margin:auto;padding:calc(25px + env(safe-area-inset-top)) 18px 50px;word-break:keep-all}
+header,nav,footer,section{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{display:flex;align-items:center;gap:10px;letter-spacing:-1.5px;font-size:30px;margin:6px 0 14px}
+small,p,footer{color:var(--sub);line-height:1.55;font-size:13px}
+header small{font-weight:700;letter-spacing:1px;color:var(--accent);font-size:12px}
+button,input,select,dialog{background:var(--card);color:inherit;border:1px solid var(--edge);box-shadow:0 3px var(--edge);border-radius:0;padding:11px;font:600 15px -apple-system,sans-serif;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#refresh,#connect,#campus{background:var(--wash);color:var(--accent);font-size:14px}
+#campus{width:100%;text-align:left;margin:4px 0 14px}
+section label{flex:1;display:block;padding:12px;background:var(--card);border:1px solid var(--edge);box-shadow:0 3px var(--edge);font-size:12px;letter-spacing:1px;color:var(--sub)}
+section label:after{content:'♡';float:right;font-size:17px;margin-top:-53px}
+section select{display:block;width:100%;font-size:21px;background:transparent;box-shadow:none;border:none;padding:5px 0 0;color:var(--ink)}
+option{background:var(--card);color:var(--ink)}
+section label:focus-within,.today,#save,#share{background:#ffbad7;color:#641139;border-color:#e95690;box-shadow:0 3px #e95690;outline:1px dashed #fff6fb;outline-offset:-5px}
+section label:focus-within select{color:#641139}
+main{border-top:2px dashed var(--edge);padding-top:18px;margin-top:26px}
+nav{margin-bottom:15px;font-size:20px;letter-spacing:-.8px}
+#grid{display:grid;grid-template-columns:40px repeat(5,minmax(0,1fr));gap:10px 7px}
+#grid>*{display:flex;min-height:40px;align-items:center;justify-content:center;flex-direction:column;font-weight:700}
+#grid button{min-height:58px;padding:3px;border-left:4px solid var(--stripe,#ff97be);background:color-mix(in srgb,var(--tint,var(--card)) 34%,var(--card));overflow-wrap:anywhere;word-break:normal}
+#grid button small{font-size:12px}
+footer{margin:18px 0;flex-wrap:wrap}#share{width:100%;padding:15px;font-size:16px}
+dialog{width:min(370px,94%);padding:22px;cursor:auto}dialog::backdrop{background:#37112977}dialog input,dialog select{width:100%;margin:7px 0 16px}dialog input{cursor:text}
+@media(max-width:600px){body{padding:20px 10px}#grid{grid-template-columns:25px repeat(5,minmax(0,1fr));gap:9px 4px;font-size:13px}#grid button{font-size:clamp(12px,3.3vw,15px);border-left-width:3px;padding:1px}nav{font-size:16px}nav button,header button{padding:8px 6px;font-size:13px}h1{font-size:26px}header small{letter-spacing:0}#refresh,#connect{font-size:12px}}
 </style>
-<header>시간표♥︎<div><button id=connect>인증키</button> <button id=refresh>↻ 새로고침</button></div></header>
+<header><div><small>SCHOOL　✦　WEEKLY</small><h1>시간표♥︎<svg aria-hidden="true" width="40" height="36" viewBox="0 0 20 18" shape-rendering="crispEdges"><path fill="#772549" d="M3 1h3v1h1v5h4V2h1V1h3v1h1v6h1v1h1v6h-2v2H2v-2H0V9h1V8h1V2h1Z"/><path fill="#fffafd" d="M3 2h3v6h6V2h3v7h2v6h-2v1H3v-1H1V9h2Z"/><path fill="#ff8abb" d="M4 3h1v4H4zm9 0h1v4h-1zM2 13h3v1H2zm11 0h3v1h-3z"/><path fill="#772549" d="M5 11h1v2H5zm7 0h1v2h-1zM8 13h2v1H8z"/></svg></h1></div><div><button id=connect>인증키</button> <button id=refresh>↻ 새로고침</button></div></header>
 <dialog id=auth><form id=access autocomplete=off><nav><strong>나이스 시간표 연결</strong><button type=button onclick="auth.close()">✕</button></nav>
 <label>인증키<input id=token type=password required autocomplete=off placeholder="발급받은 키 붙여넣기"></label>
 <p>선택한 주의 1~7교시를 조회해요. 키는 나이스로만 전송하고 시간표만 이 브라우저에 저장해요.</p>
 <button style="background:#ed6b9e;color:white">시간표 불러오기</button></form></dialog>
-<dialog id=schoolBox><form id=schoolForm><strong>학교 설정</strong><label><input id=schoolName required placeholder="고등학교 이름 전체 입력"></label><p id=notice></p><button>학교 저장</button> <button type=button onclick="schoolBox.close()">닫기</button></form></dialog>
-<section><div><button id=campus></button><h1><select id=grade aria-label="학년"></select> <select id=room aria-label="반"></select> 시간표</h1></div>
-<svg viewBox="0 0 340 165" fill="white" stroke="#84445e" stroke-width="3" stroke-linejoin="round">
-<path stroke="none" opacity=".6" d="M0 165Q8 111 66 132Q87 97 126 133L230 135Q260 83 297 126Q340 119 350 165"/>
-<g fill="#ff79ab" stroke="none"><path id="heart" d="M60 72C24 55 53 37 60 53C74 37 91 60 60 72"/><use href="#heart" transform="translate(248 -7) scale(.67)"/></g>
-<path d="M106 85C62 9 117 -13 143 62Q164 56 187 62C218 -19 267 18 224 85C259 119 237 161 165 161S73 119 106 85Z"/>
-<path stroke="#ffc1d8" stroke-width="12" stroke-linecap="round" d="M109 34L123 63M224 34L209 63"/>
-<path stroke="#ffbbd1" stroke-width="13" stroke-linecap="round" d="M114 119h11M207 119h11"/>
-<path stroke-linecap="round" stroke-width="7" d="M136 103v4M195 103v4"/><path fill="none" d="M155 113q5 10 11 0q6 10 11 0"/>
-<path fill="#fc85ae" d="M202 67Q168 31 177 79L201 74Q237 104 227 56Z"/><circle cx="202" cy="70" r="8" fill="#ffa8c6"/>
-<path fill="#ff99bc" d="M82 137Q133 131 166 147Q205 131 250 137L245 174H88Z"/><path d="M166 147v23"/><ellipse cx="109" cy="144" rx="17" ry="13"/><ellipse cx="222" cy="144" rx="17" ry="13"/>
-<path stroke="none" d="M68 89l4 12 11 4-11 4-4 12-4-12-11-4 11-4ZM268 62l5 14 14 5-14 5-5 14-5-14-14-5 14-5Z"/>
-</svg></section>
+<dialog id=schoolBox><form id=schoolForm><button type=button id=common>우리 학교 공유 시간표</button><p>다른 학교를 직접 조회하려면 학교명을 입력해 주세요.</p><label><input id=schoolName required placeholder="고등학교 이름 전체 입력"></label><p id=notice></p><button>학교 저장</button> <button type=button onclick="schoolBox.close()">닫기</button></form></dialog>
+<button id=campus></button><section><label>GRADE<select id=grade aria-label="학년"></select></label><label>CLASS<select id=room aria-label="반"></select></label></section>
 <main><nav><strong id=week></strong><div><button id=prev aria-label="지난주">〈</button> <button id=now>이번 주</button> <button id=next aria-label="다음 주">〉</button></div></nav>
-<div id=grid></div><footer><span id=status></span><span>칸을 눌러 수정하기 ♡</span></footer></main>
+<div id=grid></div><footer><span id=status></span><span>칸을 눌러 수정하기 ♡</span></footer><button id=share>친구에게 시간표 공유하기 ♡</button></main>
 <dialog id=editor><form><nav><strong id=titleText></strong><button type=button onclick="editor.close()">✕</button></nav>
 <label>과목<input id=subject maxlength=20></label><label>선생님<input id=teacher maxlength=12></label><label>색상<select id=color><option value="">자동</option></select></label><footer><button type=button id=reset>원래대로</button><button id=save>저장하기</button></footer></form></dialog>
 <script>
 const sample={},counts=[],colors=['#ffd6e5','#ffe5ef','#ffe1dc','#f5e5ff','#ffecea','#fbd9f1'],names=['딸기','벚꽃','복숭아','라일락','살구','장미']
 names.forEach((n,i)=>color.add(new Option(n,i)))
 const today=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'})), iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('')
-const initial=null
-let school=JSON.parse(localStorage.mongleSchool||'null')||initial
+const initial={code:'shared',name:'우리 학교 공유 시간표'}
+const params=new URLSearchParams(location.hash.slice(1))
+const linkClass=/^[123]-[1-6]$/.test(params.get('class'))?params.get('class'):null
+let sharedData=null
+
+let school=linkClass||!localStorage.useDirect?initial:JSON.parse(localStorage.mongleSchool||'null')||initial
 for(let i=1;i<=3;i++)grade.add(new Option(i+'학년',i))
 for(let i=1;i<=6;i++)room.add(new Option(i+'반',i))
-grade.value=localStorage.mongleGrade||'1'
-room.value=localStorage.mongleRoom||'1'
+grade.value=linkClass?.[0]||localStorage.mongleGrade||'1'
+room.value=linkClass?.[2]||localStorage.mongleRoom||'1'
 let edits,cache,base,prefix
 function selectClass(){
  localStorage.mongleGrade=grade.value
@@ -46,8 +62,10 @@ function selectClass(){
  prefix='mongle:'+school?.code+':'+grade.value+':'+room.value+':'
  base=initial&&school?.code===initial.code&&grade.value==='1'&&room.value==='1'?sample:{}
  edits=JSON.parse(localStorage[prefix+'edit']||'{}'),cache=JSON.parse(localStorage[prefix+'data']||'{}')
+ share.hidden=school.code!=='shared';connect.hidden=school.code==='shared'
  draw()
 }
+common.onclick=()=>{school=initial;delete localStorage.useDirect;localStorage.mongleSchool=JSON.stringify(initial);schoolBox.close();selectClass();loadWeek('')}
 campus.onclick=()=>{schoolName.value=school?.name||'';schoolBox.showModal()}
 schoolForm.onsubmit=async e=>{
  e.preventDefault()
@@ -59,7 +77,7 @@ schoolForm.onsubmit=async e=>{
  const rows=j.schoolInfo?.[1].row.filter(x=>x.SCHUL_NM===name&&x.SCHUL_KND_SC_NM==='고등학교')||[]
  if(rows.length!==1){notice.textContent='고등학교 정식 명칭을 확인해 주세요.';return}
  school={name,code:rows[0].SD_SCHUL_CODE,area:rows[0].ATPT_OFCDC_SC_CODE}
- localStorage.mongleSchool=JSON.stringify(school)
+ localStorage.useDirect='1';localStorage.mongleSchool=JSON.stringify(school)
  notice.textContent=''
  schoolBox.close()
  selectClass()
@@ -83,7 +101,8 @@ function draw(){
  const unknown=!edits[k]&&!raw&&p<=(r?.count??(base[day]?counts[i]:7))
  const el=cell(s.replace(/^공통|^통합|^\[보강\]|2$/g,'')||(unknown?'미확인':'–'),'button')
  const ci=['국어','수학','영어','과학','사회','한국사'].findIndex(x=>s.includes(x))
- el.style.background=s?colors[v.c!==''?v.c:ci<0?s.length%6:ci]:'#fff7fa'
+ const tone=v.c!==''?v.c:ci<0?s.length%6:ci
+ if(s){el.style.setProperty('--tint',colors[tone]);el.style.setProperty('--stripe',['#ff97be','#edafcc','#ffaf94','#d9a9ed','#ffc38d','#dc9aca'][tone])}
  if(!s)el.style.color='#ac8596'
  if(v.t||s.includes('[보강]')){let sub=document.createElement('small');sub.textContent=(s.includes('[보강]')?'보강 ':'')+v.t;el.append(sub)}
  el.onclick=()=>{key=k;titleText.textContent='월화수목금'[i]+'요일 '+p+'교시';subject.value=s;teacher.value=v.t;color.value=v.c;editor.showModal()}
@@ -94,7 +113,33 @@ function draw(){
 function persist(){localStorage[prefix+"edit"]=JSON.stringify(edits);editor.close();draw()}
 editor.querySelector('form').onsubmit=e=>{e.preventDefault();edits[key]={s:subject.value.trim(),t:teacher.value.trim(),c:color.value};persist()}
 reset.onclick=()=>{delete edits[key];persist()}
-prev.onclick=()=>{offset--;draw()};next.onclick=()=>{offset++;draw()};now.onclick=()=>{offset=0;draw()}
+function move(n){offset=n;draw();loadWeek('')}
+prev.onclick=()=>move(offset-1);next.onclick=()=>move(offset+1);now.onclick=()=>move(0)
+share.onclick=async()=>{
+ const url=new URL(location.href)
+ url.hash='class='+grade.value+'-'+room.value
+ try{
+ if(navigator.share)await navigator.share({title:'시간표♥︎',url:url.href})
+ else{await navigator.clipboard.writeText(url.href);share.textContent='링크 복사 완료 ♥';setTimeout(()=>share.textContent='친구에게 시간표 공유하기 ♡',1800)}
+ }catch(e){if(e.name!=='AbortError')prompt('링크를 복사해 주세요',url.href)}
+}
+async function loadShared(){
+ const msg=document.querySelector('#status')
+ msg.textContent='공유 시간표 확인 중…'
+ try{
+ const res=await fetch('https://raw.githubusercontent.com/hayuling/mongle-time/main/schedule.json',{cache:'no-store',signal:AbortSignal.timeout(9000)})
+ if(!res.ok)throw Error()
+ const data=await res.json()
+ const delta=Math.round((Date.parse(iso(dates[0]).replace(/(....)(..)(..)/,'$1-$2-$3'))-Date.parse(data.monday))/86400000)
+ if(delta!==0&&delta!==7){msg.textContent='선택한 주의 공유 자료가 없어요';return}
+ const rows=data.classes[grade.value+'-'+room.value]||{}
+ for(const d of dates){const k=iso(d);cache[k]={rows:rows[k]||{},count:0}}
+ localStorage[prefix+'data']=JSON.stringify(cache)
+ draw()
+ msg.textContent=dates.some(d=>rows[iso(d)])?'나이스 · 우리 학교 공유 시간표':'이 주에는 등록된 수업이 없어요'
+ }catch{msg.textContent='공유 자료를 불러올 수 없어요. 학교 버튼에서 직접 조회할 수 있어요.'}
+}
+
 connect.onclick=()=>school?auth.showModal():campus.click()
 auth.onclose=()=>token.value=''
 access.onsubmit=e=>{
@@ -108,6 +153,7 @@ access.onsubmit=e=>{
 refresh.onclick=()=>loadWeek('')
 async function loadWeek(secret){
  if(!school){campus.click();return}
+ if(school.code==='shared'){const all=[grade,room,refresh,campus,prev,next,now];all.forEach(x=>x.disabled=true);try{await loadShared()}finally{all.forEach(x=>x.disabled=false)}return}
  const controls=[grade,room,campus,connect,prev,next,now]
  controls.forEach(b=>b.disabled=true)
  let incomplete=false, rejected=false
@@ -130,5 +176,5 @@ async function loadWeek(secret){
  document.querySelector('#status').textContent=rejected?'인증키를 확인해 주세요':incomplete?'일부 교시 미확인 · 인증키로 다시 조회해 주세요':ok<5?'조회 실패 · 연결과 인증키를 확인해 주세요':dates.every(d=>!cache[iso(d)].count)?'이 주에는 등록된 수업이 없어요':'나이스 시간표 업데이트 완료 ♡'
 }
 selectClass()
-if(!school)campus.click()
+if(school.code==='shared')loadWeek('')
 </script></html>
