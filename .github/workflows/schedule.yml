@@ -1,0 +1,22 @@
+name: Update timetable
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 21,23,2,5,9 * * *'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch public subjects only
+        env:
+          NEIS_KEY: ${{ secrets.NEIS_KEY }}
+          SCHOOL: ${{ secrets.SCHOOL }}
+        run: python3 sync.py
+      - run: |
+          git config user.name "Timetable"
+          git config user.email "actions@users.noreply.github.com"
+          git add schedule.json
+          git diff --cached --quiet || (git commit -m "Update public timetable" && git push)
